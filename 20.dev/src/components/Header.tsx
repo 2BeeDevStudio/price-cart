@@ -46,7 +46,10 @@ export default function Header({ onReset, onPickStore, onOpenHistory, onEditBudg
         {/* 상단: 이름 + 마트 + 액션 */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex-none text-[22px] font-black tracking-tighter text-ink">그걸왜사</span>
+            <span className="flex flex-none items-center gap-1.5">
+              <img src="/logo-badge.png" alt="" width={36} height={36} className="h-9 w-9 flex-none" />
+              <span className="text-[22px] font-black tracking-tighter text-ink">그걸왜사</span>
+            </span>
             <button
               onClick={onPickStore}
               className="inline-flex min-w-0 items-center gap-1 rounded-full border-[1.5px] border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink active:bg-stone-100"

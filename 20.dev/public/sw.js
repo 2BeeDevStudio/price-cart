@@ -3,7 +3,7 @@
  * - OCR CDN(wasm/언어데이터): cache-first (한 번 받으면 오프라인에서도 인식)
  * - 오프라인 내비게이션: 캐시된 index.html 폴백
  */
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL_CACHE = `pricecart-shell-${VERSION}`
 const OCR_CACHE = `pricecart-ocr-${VERSION}`
 
@@ -15,6 +15,7 @@ const PRECACHE = [
   '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
+  '/logo-badge.png',
 ]
 
 const OCR_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com', 'tessdata.projectnaptha.com']
