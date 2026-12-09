@@ -49,3 +49,28 @@ export function budgetStyle(total: number, budget: number): BudgetStyle {
     label,
   }
 }
+
+/**
+ * 예산 사용률(%)별 한마디. 경계는 "그 값 이하"까지 (20% = 1~20%, 20.5% = 21~40%)
+ *  0% 딱 0원일 때 · 100% 딱 예산만큼일 때만 따로
+ */
+const BUDGET_MESSAGES: [number, string][] = [
+  [20, '좋아. 아직 이성을 잃지 않았어.'],
+  [40, '괜찮아. 아직 정신 차릴 기회 있음.'],
+  [60, '슬슬 장바구니 좀 의심해 봐.'],
+  [70, '이 정도면 충분하지 않아?'],
+  [80, '그만 담아. 집에 가도 되겠어.'],
+  [90, '정신 차려 이 친구야.'],
+]
+
+export function budgetMessage(total: number, budget: number): string {
+  if (budget <= 0) return ''
+  if (total <= 0) return '아직 아무것도 안 샀네. 훌륭해.'
+  if (total === budget) return '예산 끝. 이제 구경만 해.'
+  const pct = (total / budget) * 100
+  for (const [max, msg] of BUDGET_MESSAGES) if (pct <= max) return msg
+  if (pct < 100) return '좋은 말로 할 때 빼고 넣어라.'
+  if (pct <= 120) return '축하해. 예산 초과했어.'
+  if (pct <= 150) return '장 보러 온 거야, 돈 쓰러 온 거야?'
+  return '이쯤 되면 장바구니가 아니라 사고뭉치야.'
+}

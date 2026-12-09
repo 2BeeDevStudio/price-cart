@@ -587,7 +587,7 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
 
               <button
                 onClick={confirm}
-                className="mt-5 flex h-14 w-full items-center justify-center gap-1 rounded-2xl bg-brand text-base font-bold text-white active:bg-brand-dark"
+                className="mt-5 flex h-14 w-full items-center justify-center gap-1 rounded-2xl bg-lime text-base font-black text-ink shadow-hero active:translate-x-[2px] active:translate-y-[2px] active:bg-lime-dark"
               >
                 <span className="text-xl leading-none">＋</span> 카트에 담기
               </button>

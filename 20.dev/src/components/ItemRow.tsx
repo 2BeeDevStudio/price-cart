@@ -29,11 +29,11 @@ export default function ItemRow({ item }: ItemRowProps) {
   const initial = tileChar(item.name)
 
   return (
-    <li className="flex items-center gap-3 bg-white px-3.5 py-3">
+    <li className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-card">
       {/* 아이콘 타일 (탭하면 편집) */}
       <button
         onClick={() => setEditing(true)}
-        className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl text-base font-bold active:opacity-70"
+        className="flex h-11 w-11 flex-none items-center justify-center rounded-xl text-base font-bold active:opacity-70"
         style={{ background: tile.bg, color: tile.fg }}
         aria-label="상품 수정"
       >
@@ -54,20 +54,20 @@ export default function ItemRow({ item }: ItemRowProps) {
             </span>
           )}
           {item.name && (
-            <span className="truncate text-sm font-semibold text-slate-700">{item.name}</span>
+            <span className="truncate text-sm font-bold text-ink">{item.name}</span>
           )}
           {/* 같이 장보는 중: 누가 담았는지 */}
           {together && (
             <span
               className={`flex-none rounded px-1.5 py-0.5 text-[11px] font-bold ${
-                mine ? 'bg-lime-soft text-lime-800' : 'bg-brand/10 text-brand'
+                mine ? 'bg-lime text-ink' : 'bg-stone-100 text-stone-600'
               }`}
             >
               {adderLabel(item, deviceId)}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 text-base font-bold text-slate-900 tabular-nums">
+        <div className="flex items-center gap-1.5 font-num text-base font-bold text-ink">
           {formatWon(paid)}
           {savings > 0 && (
             <span className="text-xs font-normal text-slate-400 line-through">
@@ -85,7 +85,7 @@ export default function ItemRow({ item }: ItemRowProps) {
       </button>
 
       {/* 수량 스텝퍼 */}
-      <div className="flex flex-none items-center rounded-full border border-slate-200">
+      <div className="flex flex-none items-center rounded-full border-[1.5px] border-ink">
         <button
           aria-label="수량 감소"
           onClick={() => dec(item.id)}
@@ -100,7 +100,7 @@ export default function ItemRow({ item }: ItemRowProps) {
         <button
           aria-label="수량 증가"
           onClick={() => inc(item.id)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-brand active:bg-slate-100"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-ink active:bg-lime"
         >
           +
         </button>

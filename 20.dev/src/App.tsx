@@ -150,7 +150,7 @@ export default function App() {
         <ShoppingList />
         {items.length === 0 ? (
           <>
-            <div className="flex flex-col items-center justify-center rounded-3xl bg-white px-8 py-14 text-center shadow-card">
+            <div className="flex flex-col items-center justify-center rounded-2xl bg-white px-8 py-14 text-center shadow-card">
               <div className="mb-4 text-5xl">🛒</div>
               <div className="text-base font-bold text-slate-600">담은 상품이 없어요</div>
               <p className="mt-1 text-sm text-slate-400">
@@ -161,9 +161,9 @@ export default function App() {
             {/* 장보고 온 뒤: 영수증으로 기록 남기기 (카트가 빌 때만) */}
             <button
               onClick={() => setReceiptOpen(true)}
-              className="mt-3 flex w-full items-center gap-3 rounded-3xl bg-white px-5 py-4 text-left shadow-card active:bg-slate-50"
+              className="mt-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-stone-300 px-5 py-4 text-left active:bg-white/60"
             >
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-2xl bg-brand/10 text-brand">
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white text-ink shadow-card">
                 <ReceiptIcon className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -176,7 +176,7 @@ export default function App() {
             </button>
           </>
         ) : (
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-3xl bg-white shadow-card">
+          <ul className="space-y-2">
             {items.map((item) => (
               <ItemRow key={item.id} item={item} />
             ))}
@@ -186,13 +186,13 @@ export default function App() {
 
       {/* 하단 고정 버튼 */}
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-20">
-        <div className="mx-auto max-w-md bg-gradient-to-t from-[#F3F5F9] via-[#F3F5F9] to-transparent px-5 pb-5 pt-10">
+        <div className="mx-auto max-w-md bg-gradient-to-t from-[#F4F1EA] via-[#F4F1EA] to-transparent px-5 pb-5 pt-10">
           {items.length > 0 && (
             <button
               onClick={handleFinish}
-              className="mb-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-base font-bold text-slate-700 shadow-card active:bg-slate-50"
+              className="mb-2.5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-base font-bold text-ink shadow-card active:bg-stone-100"
             >
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-brand">
+              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-ink">
                 <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               쇼핑 끝 · 기록 저장
@@ -209,18 +209,16 @@ export default function App() {
           <div className="flex gap-2">
             <button
               onClick={openManual}
-              className="flex h-14 flex-none flex-col items-center justify-center rounded-2xl bg-white px-4 text-slate-700 shadow-card active:bg-slate-50"
+              className="flex h-14 flex-none items-center justify-center gap-1 rounded-2xl bg-white px-4 text-sm font-bold text-ink shadow-line active:bg-stone-100"
             >
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-                <path d="M4 20h4L19 9l-4-4L4 16v4Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-              </svg>
-              <span className="mt-0.5 text-xs font-semibold">직접 입력</span>
+              <span className="text-lg leading-none">＋</span>
+              직접 입력
             </button>
             <button
               onClick={() => cameraRef.current?.click()}
-              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand text-lg font-bold text-white shadow-hero active:bg-brand-dark"
+              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-lime text-lg font-black text-ink shadow-hero active:translate-x-[2px] active:translate-y-[2px] active:bg-lime-dark"
             >
-              <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6 text-lime">
+              <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6 text-ink">
                 <path
                   d="M4 8a2 2 0 0 1 2-2h1l.6-1.2A1 1 0 0 1 8.5 4h7a1 1 0 0 1 .9.8L17 6h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
                   stroke="currentColor"

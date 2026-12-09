@@ -28,13 +28,13 @@ export default function ShoppingList() {
   }
 
   return (
-    <section className="mb-4 overflow-hidden rounded-3xl bg-white shadow-card">
+    <section className="mb-4 overflow-hidden rounded-2xl bg-white shadow-card">
       <div className="flex items-center pr-3">
         <button
           onClick={() => setOpen((o) => !o)}
           className="flex min-w-0 flex-1 items-center gap-2 py-4 pl-5 pr-2 text-left active:bg-slate-50"
         >
-          <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+          <span className="text-sm font-bold text-ink">
             장볼 목록
           </span>
           {items.length > 0 && (
@@ -92,12 +92,12 @@ export default function ShoppingList() {
               onChange={(e) => setText(e.target.value)}
               placeholder="우유, 계란처럼 적어두세요"
               enterKeyHint="done"
-              className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-base text-slate-900 outline-none placeholder:text-slate-300 focus:border-brand"
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-base text-slate-900 outline-none placeholder:text-slate-400 focus:border-ink"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="rounded-2xl bg-brand px-4 text-sm font-bold text-white active:bg-brand-dark disabled:bg-slate-100 disabled:text-slate-300"
+              className="rounded-xl bg-ink px-4 text-sm font-bold text-white active:bg-black disabled:bg-slate-100 disabled:text-slate-300"
             >
               추가
             </button>
