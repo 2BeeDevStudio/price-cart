@@ -5,6 +5,8 @@ import { PROMO_OPTIONS } from '../lib/promo'
 import type { PromoType } from '../types'
 import { useList, findListMatch } from '../store/list'
 import { detectDiscount } from '../lib/discountDetect'
+import { fetchAiName } from '../lib/nameAi'
+import { extractCodes, recallName, useNames } from '../store/names'
 
 type Phase = 'capture' | 'processing' | 'review'
 
@@ -31,6 +33,14 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
   const [candidates, setCandidates] = useState<number[]>([])
   const [price, setPrice] = useState('')
   const [name, setName] = useState('')
+  // 상품명을 어디서 가져왔는지 (안내 문구·디버그용)
+  const [nameSource, setNameSource] = useState<'rule' | 'ai' | 'memory' | null>(null)
+  const [nameLoading, setNameLoading] = useState(false)
+  // 사용자가 이름을 직접 고쳤으면 늦게 온 AI 이름으로 덮지 않는다
+  const nameTouchedRef = useRef(false)
+  const pickTouchedRef = useRef(false)
+  const codesRef = useRef<string[]>([])
+  const aiAbortRef = useRef<AbortController | null>(null)
   const [promo, setPromo] = useState<PromoType | null>(null)
   const [showDiscount, setShowDiscount] = useState(false)
   const [original, setOriginal] = useState('')
@@ -56,6 +66,49 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
     }
   }, [previewUrl])
 
+  // 닫히면 기다리던 AI 이름 요청 취소
+  useEffect(() => () => aiAbortRef.current?.abort(), [])
+
+  /** 상품명 정하기: 기억한 이름 → (없으면) 규칙으로 뽑은 이름을 먼저 보여주고 AI 이름으로 바꾼다 */
+  function resolveName(rawText: string, ruleGuess: string, prices: number[]) {
+    aiAbortRef.current?.abort()
+    nameTouchedRef.current = false
+    const codes = extractCodes(rawText, prices)
+    codesRef.current = codes
+    const remembered = recallName(codes)
+    if (remembered) {
+      setName(remembered)
+      setNameSource('memory')
+      setNameLoading(false)
+      return remembered
+    }
+    const online = typeof navigator === 'undefined' || navigator.onLine
+    if (!rawText.trim() || !online) {
+      setName(ruleGuess)
+      setNameSource(ruleGuess ? 'rule' : null)
+      return ruleGuess
+    }
+    // AI 를 기다리는 동안은 비워 둔다 (틀리기 쉬운 규칙 이름이 잠깐 보였다 바뀌지 않게)
+    setName('')
+    setNameSource(null)
+    const ctrl = new AbortController()
+    aiAbortRef.current = ctrl
+    setNameLoading(true)
+    void fetchAiName(rawText, ctrl.signal).then((ai) => {
+      if (ctrl.signal.aborted) return
+      setNameLoading(false)
+      if (nameTouchedRef.current) return
+      // AI 가 못 찾거나 실패하면 규칙 이름으로
+      const next = ai ?? ruleGuess
+      setName(next)
+      setNameSource(ai ? 'ai' : next ? 'rule' : null)
+      if (!pickTouchedRef.current) {
+        setListPick(findListMatch(useList.getState().items, next)?.id ?? null)
+      }
+    })
+    return ''
+  }
+
   async function handleFile(file: File) {
     setError(null)
     const url = URL.createObjectURL(file)
@@ -71,9 +124,10 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
       setEngine(result.engine)
       setRawText(result.rawText)
       setCloudError(result.cloudError)
-      setName(result.nameGuess)
+      // 후보 목록에는 상품번호도 섞여 있어서, 고른 가격 하나만 번호에서 뺀다
+      const firstName = resolveName(result.rawText, result.nameGuess, result.best != null ? [result.best] : [])
       // OCR 이름이 목록 단어를 포함하면 그 칩을 미리 선택
-      setListPick(findListMatch(useList.getState().items, result.nameGuess)?.id ?? null)
+      setListPick(findListMatch(useList.getState().items, firstName)?.id ?? null)
       setCandidates(result.candidates.slice(0, 6))
       setPrice(result.best != null ? String(result.best) : '')
       // 할인 상품이면 "할인 상품" 버튼과 정가를, 1+1·2+1 이면 행사를 미리 선택
@@ -117,6 +171,12 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
     setCandidates([])
     setPrice('')
     setName('')
+    aiAbortRef.current?.abort()
+    setNameSource(null)
+    setNameLoading(false)
+    nameTouchedRef.current = false
+    pickTouchedRef.current = false
+    codesRef.current = []
     setPromo(null)
     setListPick(null)
     setPickTouched(false)
@@ -158,17 +218,26 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
     const pickId = listPick ?? (pickTouched ? null : findListMatch(listItems, name)?.id ?? null)
     const picked = listItems.find((i) => i.id === pickId)
     if (picked) setListChecked(picked.id, true)
+    // 다음에 같은 상품번호가 찍히면 이 이름을 바로 쓴다.
+    // 규칙으로만 뽑고 아무도 안 본 이름은 틀린 경우가 많아서 기억하지 않는다.
+    if (nameTouchedRef.current || nameSource === 'ai' || nameSource === 'memory') {
+      useNames.getState().remember(codesRef.current, name)
+    }
     onConfirm(n, name, promo, originalPrice, picked?.text)
   }
 
   function tapListChip(id: string, text: string) {
     setPickTouched(true)
+    pickTouchedRef.current = true
     if (listPick === id) {
       setListPick(null)
       return
     }
     setListPick(id)
-    if (!name.trim()) setName(text)
+    if (!name.trim()) {
+      nameTouchedRef.current = true
+      setName(text)
+    }
   }
 
   const parsedPreview = (() => {
@@ -181,7 +250,8 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
       `engine: ${engine ?? '-'}`,
       cloudError ? `cloudError: ${cloudError}` : 'cloudError: (none)',
       `candidates: ${candidates.join(', ')}`,
-      `nameGuess: ${name}`,
+      `name: ${name} (${nameSource ?? '-'}${nameLoading ? ', AI 기다리는 중' : ''})`,
+      `codes: ${codesRef.current.join(', ') || '-'}`,
       '--- rawText ---',
       rawText,
     ].join('\n')
@@ -342,13 +412,23 @@ export default function ScanModal({ initialFile, onClose, onConfirm }: ScanModal
               )}
 
               {/* 상품명 (선택) */}
-              <label className="mb-1 block text-sm font-medium text-slate-500">
-                상품명 <span className="text-slate-300">(선택)</span>
+              <label className="mb-1 flex items-center gap-2 text-sm font-medium text-slate-500">
+                <span>
+                  상품명 <span className="text-slate-300">(선택)</span>
+                </span>
+                {nameLoading ? (
+                  <span className="text-xs font-normal text-slate-400">이름 찾는 중…</span>
+                ) : nameSource === 'memory' ? (
+                  <span className="text-xs font-normal text-slate-400">전에 담은 이름이에요</span>
+                ) : null}
               </label>
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  nameTouchedRef.current = true
+                  setName(e.target.value)
+                }}
                 placeholder="상품명 (없으면 비워두세요)"
                 className="mb-4 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none placeholder:text-slate-300 focus:border-brand"
               />
